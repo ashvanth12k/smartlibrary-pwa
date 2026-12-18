@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0F172A" />
+  <meta name="description" content="SmartLibrary – Campus Library Book Lookup Progressive Web Application for students to search books, check availability, locate shelves, and manage reading lists." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SmartLibrary" />
+
+  <title>SmartLibrary – Campus Library Book Lookup</title>
+
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon192.png" />
+  <link rel="apple-touch-icon" href="./icon192.png" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Desktop Sidebar Navigation -->
+    <aside class="sidebar" aria-label="Primary navigation">
+      <div class="brand">
+        <img src="./icon192.png" alt="SmartLibrary logo" class="brand-logo" width="40" height="40" />
+        <div class="brand-text">
+          <span class="brand-name">SmartLibrary</span>
+          <span class="brand-tagline">Campus Book Lookup</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-view="dashboard" type="button">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="9" rx="1.5" />
+            <rect x="14" y="3" width="7" height="5" rx="1.5" />
+            <rect x="14" y="12" width="7" height="9" rx="1.5" />
+            <rect x="3" y="16" width="7" height="5" rx="1.5" />
+          </svg>
+          <span>Dashboard</span>
+        </button>
+
+        <button class="nav-item" data-view="catalogue" type="button">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+          </svg>
+          <span>Book Catalogue</span>
+          <span class="nav-pill" id="navTotalCount">0</span>
+        </button>
+
+        <button class="nav-item" data-view="bookmarks" type="button">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+          </svg>
+          <span>Bookmarks</span>
+          <span class="nav-pill" id="navBookmarkCount">0</span>
+        </button>
+
+        <button class="nav-item" data-view="reservations" type="button">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="2" />
+            <line x1="16" y1="2" x2="16" y2="6" />
+            <line x1="8" y1="2" x2="8" y2="6" />
+            <line x1="3" y1="10" x2="21" y2="10" />
+          </svg>
+          <span>Reservations</span>
+          <span class="nav-pill" id="navReservationCount">0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="pwa-status-card" id="pwaStatusCard">
+          <div class="pwa-status-row">
+            <span class="status-dot online" id="networkDot"></span>
+            <span class="status-text" id="networkStatusText">Online</span>
+          </div>
+          <div class="pwa-meta">
+            <span id="swStatusText">Service Worker: Initializing</span>
+            <span id="cacheVersionText">Cache: smartlibrary-cache-v1</span>
+          </div>
+        </div>
+
+        <button id="installBtnSidebar" class="btn btn-emerald btn-full hidden" type="button">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          <span>Install App</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-wrapper">
+      <!-- Top Header -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="mobile-brand">
+            <img src="./icon192.png" alt="SmartLibrary logo" width="32" height="32" />
+            <span>SmartLibrary</span>
+          </div>
+          <div class="page-heading">
+            <h1 id="pageTitle">Campus Library Dashboard</h1>
+            <p id="pageSubtitle" class="page-subtitle">Search academic textbooks, verify live shelf availability, and manage your reading list.</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="network-badge online" id="topbarNetworkBadge" role="status" aria-live="polite">
+            <span class="status-dot online" id="topbarNetworkDot"></span>
+            <span id="topbarNetworkLabel">Online</span>
+          </div>
+
+          <button id="installBtnTopbar" class="btn btn-emerald btn-sm hidden" type="button" aria-label="Install SmartLibrary App">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span class="hide-xs">Install App</span>
+          </button>
+
+          <button id="themeToggleBtn" class="icon-btn" type="button" aria-label="Toggle dark mode" title="Toggle light/dark theme">
+            <svg id="themeIconMoon" class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+            <svg id="themeIconSun" class="icon-svg hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="5" />
+              <line x1="12" y1="1" x2="12" y2="3" />
+              <line x1="12" y1="21" x2="12" y2="23" />
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+              <line x1="1" y1="12" x2="3" y2="12" />
+              <line x1="21" y1="12" x2="23" y2="12" />
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Offline Banner -->
+      <div id="offlineBanner" class="offline-banner hidden" role="alert">
+        <svg class="banner-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <line x1="1" y1="1" x2="23" y2="23" />
+          <path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55" />
+          <path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39" />
+          <path d="M10.71 5.05A16 16 0 0 1 22.58 9" />
+          <path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88" />
+          <path d="M8.53 16.11a6 6 0 0 1 6.95 0" />
+          <line x1="12" y1="20" x2="12.01" y2="20" />
+        </svg>
+        <span>You are currently <strong>offline</strong>. SmartLibrary is serving cached catalogue data, covers, and your saved bookmarks &amp; reservations from local storage.</span>
+      </div>
+
+      <!-- Main Views -->
+      <main class="main-content" id="mainContent">
+        <!-- VIEW 1: DASHBOARD -->
+        <section id="view-dashboard" class="view-section active" aria-labelledby="pageTitle">
+          <!-- Hero Search Banner -->
+          <div class="hero-search-card">
+            <div class="hero-copy">
+              <span class="hero-eyebrow">Central Academic Library · Offline-Ready PWA</span>
+              <h2>Find textbooks, check rack availability &amp; locate shelves instantly</h2>
+            </div>
+            <form class="hero-search-form" id="dashboardSearchForm" role="search">
+              <div class="search-input-wrap">
+                <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8" />
+                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+                <input
+                  type="search"
+                  id="dashboardSearchInput"
+                  placeholder="Search by book title, author, ISBN, or category..."
+                  aria-label="Search library books"
+                  autocomplete="off"
+                />
+              </div>
+              <button type="submit" class="btn btn-indigo">Search Catalogue</button>
+            </form>
+            <div class="quick-categories" id="dashboardQuickCategories" aria-label="Quick category filters"></div>
+          </div>
+
+          <!-- KPI Stats Grid -->
+          <div class="stats-grid" aria-label="Library statistics">
+            <article class="stat-card">
+              <div class="stat-icon stat-navy">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                </svg>
+              </div>
+              <div class="stat-body">
+                <span class="stat-label">Total Books</span>
+                <strong class="stat-value" id="statTotalBooks">0</strong>
+                <span class="stat-hint" id="statTotalCopies">0 total copies</span>
+              </div>
+            </article>
+
+            <article class="stat-card">
+              <div class="stat-icon stat-emerald">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                  <polyline points="22 4 12 14.01 9 11.01" />
+                </svg>
+              </div>
+              <div class="stat-body">
+                <span class="stat-label">Available Books</span>
+                <strong class="stat-value" id="statAvailableBooks">0</strong>
+                <span class="stat-hint" id="statAvailableCopies">0 copies on shelf</span>
+              </div>
+            </article>
+
+            <article class="stat-card">
+              <div class="stat-icon stat-amber">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10" />
+                  <polyline points="12 6 12 12 16 14" />
+                </svg>
+              </div>
+              <div class="stat-body">
+                <span class="stat-label">Borrowed Books</span>
+                <strong class="stat-value" id="statBorrowedBooks">0</strong>
+                <span class="stat-hint" id="statBorrowedCopies">0 copies checked out</span>
+              </div>
+            </article>
+
+            <article class="stat-card">
+              <div class="stat-icon stat-indigo">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+                </svg>
+              </div>
+              <div class="stat-body">
+                <span class="stat-label">Bookmarked Books</span>
+                <strong class="stat-value" id="statBookmarkedBooks">0</strong>
+                <span class="stat-hint">Saved in reading list</span>
+              </div>
+            </article>
+          </div>
+
+          <!-- Recently Added Books -->
+          <div class="section-header">
+            <div>
+              <h3>Recently Added Books</h3>
+              <p class="section-sub">Latest 2024–2025 academic editions added to the campus collection</p>
+            </div>
+            <button class="btn btn-ghost" type="button" id="viewAllCatalogueBtn">View Full Catalogue →</button>
+          </div>
+
+          <div class="books-grid" id="recentBooksGrid"></div>
+        </section>
+
+        <!-- VIEW 2: BOOK CATALOGUE & SEARCH -->
+        <section id="view-catalogue" class="view-section" aria-label="Book Catalogue">
+          <div class="filter-bar">
+            <div class="search-input-wrap filter-search">
+              <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              <input
+                type="search"
+                id="catalogueSearchInput"
+                placeholder="Search title, author, ISBN, or category..."
+                aria-label="Filter books in real time"
+                autocomplete="off"
+              />
+            </div>
+
+            <div class="filter-controls">
+              <div class="select-group">
+                <label for="categoryFilter" class="sr-only">Category</label>
+                <select id="categoryFilter" aria-label="Filter by category">
+                  <option value="all">All Categories</option>
+                </select>
+              </div>
+
+              <div class="select-group">
+                <label for="availabilityFilter" class="sr-only">Availability</label>
+                <select id="availabilityFilter" aria-label="Filter by availability">
+                  <option value="all">All Availability</option>
+                  <option value="available">Available Only</option>
+                  <option value="unavailable">Checked Out (0 Left)</option>
+                </select>
+              </div>
+
+              <button id="clearFiltersBtn" class="btn btn-ghost btn-sm" type="button">Reset</button>
+            </div>
+          </div>
+
+          <div class="results-meta">
+            <span id="resultsCountText">Showing 0 books</span>
+            <span class="meta-hint">Click any book card to inspect full details, shelf rack, or reserve</span>
+          </div>
+
+          <div class="books-grid" id="catalogueGrid"></div>
+
+          <div id="noResultsState" class="empty-state hidden" role="status">
+            <div class="empty-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                <line x1="8" y1="11" x2="14" y2="11" />
+              </svg>
+            </div>
+            <h3>No matching books found</h3>
+            <p>Try adjusting your search keywords, clearing the category filter, or switching availability to "All Availability".</p>
+            <button id="emptyResetBtn" class="btn btn-indigo" type="button">Show All Books</button>
+          </div>
+        </section>
+
+        <!-- VIEW 3: BOOKMARKS -->
+        <section id="view-bookmarks" class="view-section" aria-label="Bookmarked Reading List">
+          <div class="section-header">
+            <div>
+              <h3>My Bookmarked Reading List</h3>
+              <p class="section-sub">Saved locally on your device — accessible offline anytime</p>
+            </div>
+            <button id="clearBookmarksBtn" class="btn btn-ghost btn-sm hidden" type="button">Clear All Bookmarks</button>
+          </div>
+
+          <div class="books-grid" id="bookmarksGrid"></div>
+
+          <div id="emptyBookmarksState" class="empty-state hidden" role="status">
+            <div class="empty-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+              </svg>
+            </div>
+            <h3>Your reading list is empty</h3>
+            <p>Bookmark textbooks while browsing the catalogue so you can quickly locate their shelf numbers later.</p>
+            <button id="browseFromBookmarksBtn" class="btn btn-indigo" type="button">Explore Book Catalogue</button>
+          </div>
+        </section>
+
+        <!-- VIEW 4: SIMULATED RESERVATIONS -->
+        <section id="view-reservations" class="view-section" aria-label="Book Reservations">
+          <div class="academic-notice" role="note">
+            <svg class="notice-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="16" x2="12" y2="12" />
+              <line x1="12" y1="8" x2="12.01" y2="8" />
+            </svg>
+            <div>
+              <strong>Simulated Academic Functionality:</strong> Reservations created in SmartLibrary are stored locally in your browser's Local Storage to demonstrate campus reservation workflows without a live backend database.
+            </div>
+          </div>
+
+          <div class="section-header">
+            <div>
+              <h3>Active Book Reservations</h3>
+              <p class="section-sub">Present your generated Reservation ID at the campus circulation desk</p>
+            </div>
+          </div>
+
+          <div class="reservations-list" id="reservationsList"></div>
+
+          <div id="emptyReservationsState" class="empty-state hidden" role="status">
+            <div class="empty-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="18" rx="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+              </svg>
+            </div>
+            <h3>No active reservations</h3>
+            <p>Select any available book from the catalogue to simulate reserving a copy and generate a Reservation ID.</p>
+            <button id="browseFromReservationsBtn" class="btn btn-indigo" type="button">Find Available Books</button>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="Mobile navigation">
+      <button class="bottom-nav-item active" data-view="dashboard" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="9" rx="1.5" />
+          <rect x="14" y="3" width="7" height="5" rx="1.5" />
+          <rect x="14" y="12" width="7" height="9" rx="1.5" />
+          <rect x="3" y="16" width="7" height="5" rx="1.5" />
+        </svg>
+        <span>Home</span>
+      </button>
+
+      <button class="bottom-nav-item" data-view="catalogue" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+        </svg>
+        <span>Catalogue</span>
+      </button>
+
+      <button class="bottom-nav-item" data-view="bookmarks" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+        </svg>
+        <span>Bookmarks</span>
+        <span class="mobile-badge hidden" id="mobileBookmarkBadge">0</span>
+      </button>
+
+      <button class="bottom-nav-item" data-view="reservations" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="18" rx="2" />
+          <line x1="16" y1="2" x2="16" y2="6" />
+          <line x1="8" y1="2" x2="8" y2="6" />
+          <line x1="3" y1="10" x2="21" y2="10" />
+        </svg>
+        <span>Reserved</span>
+        <span class="mobile-badge hidden" id="mobileReservationBadge">0</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Book Details Modal -->
+  <div id="bookModalOverlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modalBookTitle">
+    <div class="modal-card">
+      <button id="closeBookModalBtn" class="modal-close" type="button" aria-label="Close book details">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+
+      <div class="modal-body" id="bookModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Reservation Confirmation Modal -->
+  <div id="reservationModalOverlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="resModalHeading">
+    <div class="modal-card modal-card-sm">
+      <button id="closeResModalBtn" class="modal-close" type="button" aria-label="Close confirmation dialog">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+      <div id="reservationModalBody" class="res-confirm-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

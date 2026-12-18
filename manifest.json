@@ -1,0 +1,32 @@
+{
+  "name": "SmartLibrary – Campus Library Book Lookup System",
+  "short_name": "SmartLibrary",
+  "description": "Progressive Web Application for college students to search campus library books, check availability, locate shelves, and manage reading lists offline.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#0F172A",
+  "background_color": "#F8FAFC",
+  "categories": ["education", "books", "productivity"],
+  "icons": [
+    {
+      "src": "./icon192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
