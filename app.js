@@ -1,12 +1,6 @@
-/* ==========================================================================
-   SmartLibrary – Campus Library Book Lookup PWA
-   Vanilla JavaScript application logic (Beginner-friendly & modular)
-   ========================================================================== */
-
 (() => {
   "use strict";
 
-  // Local Storage keys
   const STORAGE_KEYS = {
     BOOKMARKS: "smartlibrary_bookmarks",
     RESERVATIONS: "smartlibrary_reservations",
